@@ -1,5 +1,7 @@
 package cs1302.api;
 
+import java.io.IOException;
+
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -49,12 +51,10 @@ public class ApiApp extends Application {
     Stage stage;
     Scene scene;
     VBox root;
-
     Label titleLabel;
     HBox mainHBox;
     Separator horizontal;
     Separator vertical;
-
     VBox leftPanel;
     Label leftLabel;
     HBox searchBar;
@@ -67,7 +67,6 @@ public class ApiApp extends Application {
     Label movieYear;
     Label movieDirector;
     Label movieRating;
-
     VBox rightPanel;
     Label rightLabel;
     Label genreLabel;
@@ -81,6 +80,7 @@ public class ApiApp extends Application {
     Label gameTitleOne;
     Label gameTitleTwo;
     Label gameTitleThree;
+    String genre;
 
     /**
      * Constructs an {@code ApiApp} object. This default (i.e., no argument)
@@ -92,7 +92,6 @@ public class ApiApp extends Application {
         mainHBox = new HBox();
         horizontal = new Separator();
         vertical = new Separator(Orientation.VERTICAL);
-
         leftPanel = new VBox(10);
         leftLabel = new Label("Movie Search");
         searchBar = new HBox(5);
@@ -105,7 +104,6 @@ public class ApiApp extends Application {
         movieYear = new Label("Year:");
         movieDirector = new Label("Director:");
         movieRating = new Label("IMDb Rating:");
-
         rightPanel = new VBox(10);
         rightLabel = new Label("Recommended Games");
         genreLabel = new Label("Based on genre:");
@@ -124,6 +122,8 @@ public class ApiApp extends Application {
     /** {@inheritDoc} */
     @Override
     public void init() {
+
+        // connecting components
         root.getChildren().addAll(titleLabel, horizontal, mainHBox);
         mainHBox.getChildren().addAll(leftPanel, vertical, rightPanel);
         leftPanel.getChildren().addAll(leftLabel, searchBar, movieHBox);
@@ -136,6 +136,10 @@ public class ApiApp extends Application {
         gameTwo.getChildren().addAll(gameImageTwo, gameTitleTwo);
         gameThree.getChildren().addAll(gameImageThree, gameTitleThree);
 
+        // searchButton
+        searchButton.setOnAction(event -> runThread(() -> searchMovie()));
+
+        // styling
         root.setAlignment(Pos.CENTER);
         titleLabel.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 23));
         titleLabel.setPadding(new Insets(5));
@@ -151,13 +155,13 @@ public class ApiApp extends Application {
         rightPanel.setAlignment(Pos.TOP_CENTER);
         gamesHBox.setAlignment(Pos.TOP_CENTER);
         movieImage.setFitWidth(80);
-        movieImage.setFitHeight(100);
+        movieImage.setFitHeight(115);
         gameImageOne.setFitWidth(80);
-        gameImageOne.setFitHeight(100);
+        gameImageOne.setFitHeight(115);
         gameImageTwo.setFitWidth(80);
-        gameImageTwo.setFitHeight(100);
+        gameImageTwo.setFitHeight(115);
         gameImageThree.setFitWidth(80);
-        gameImageThree.setFitHeight(100);
+        gameImageThree.setFitHeight(115);
         gameTitleOne.setFont(Font.font("System", 10));
         gameTitleTwo.setFont(Font.font("System", 10));
         gameTitleThree.setFont(Font.font("System", 10));
@@ -170,8 +174,7 @@ public class ApiApp extends Application {
     @Override
     public void start(Stage stage) {
         this.stage = stage;
-        scene = new Scene(root, 625, 250);
-
+        scene = new Scene(root, 635, 250);
         stage.setTitle("ApiApp!");
         stage.setScene(scene);
         stage.setOnCloseRequest(event -> Platform.exit());
@@ -180,11 +183,41 @@ public class ApiApp extends Application {
         Platform.runLater(() -> stage.setResizable(false));
     } // start
 
+    private void searchMovie() {
+        try {
+            searchButton.setDisable(true);
+
+            OMDbResponse omdbResponse = getOMDbResponse(getQuery());
+            genre = omdbResponse.Genre;
+            Platform.runLater(() -> movieTitle.setText("Title: " + omdbResponse.Title));
+            Platform.runLater(() -> movieYear.setText("Year: " + omdbResponse.Year));
+            Platform.runLater(() -> genreLabel.setText("Based on genre: " + omdbResponse.Genre));
+            Platform.runLater(() -> movieDirector.setText("Director: " + omdbResponse.Director));
+            Platform.runLater(() -> movieRating.setText("IMDb Rating: " + omdbResponse.imdbRating));
+            movieImage.setImage(new Image(omdbResponse.Poster));
+
+            searchButton.setDisable(false);
+        } catch (IOException | InterruptedException e) {
+            searchButton.setDisable(false);
+            System.err.println(e.getMessage());
+        }
+    }
+
     private String getQuery() {
         String movie = URLEncoder.encode(searchField.getText(), StandardCharsets.UTF_8);
-        String endpoint = "";
-        String key = "718993a6";
-        return key;
+        String endpoint = "https://www.omdbapi.com/?t=";
+        String key = "&apikey=718993a6";
+        return endpoint + movie + key;
+    }
+
+    private OMDbResponse getOMDbResponse(String query) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder().uri(URI.create(query)).build();
+        HttpResponse<String> response = HTTP_CLIENT.send(request, BodyHandlers.ofString());
+        if (response.statusCode() != 200) {
+            throw new IOException(response.toString());
+        } else {
+            return GSON.fromJson(response.body(), OMDbResponse.class);
+        }
     }
 
     /**
