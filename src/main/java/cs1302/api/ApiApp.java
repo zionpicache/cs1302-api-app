@@ -30,12 +30,14 @@ import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import java.util.List;
+import java.util.ArrayList;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
 /**
- * REPLACE WITH NON-SHOUTING DESCRIPTION OF YOUR APP.
+ * An app where the user inputs a movie then recieves game recommendations with a similar genre.
  */
 public class ApiApp extends Application {
 
@@ -95,7 +97,7 @@ public class ApiApp extends Application {
         leftPanel = new VBox(10);
         leftLabel = new Label("Movie Search");
         searchBar = new HBox(5);
-        searchField = new TextField("oppenheimer");
+        searchField = new TextField("marvel");
         searchButton = new Button("Search");
         movieHBox = new HBox(10);
         movieImage = new ImageView(new Image("file:resources/default.jpg"));
@@ -156,11 +158,11 @@ public class ApiApp extends Application {
         gamesHBox.setAlignment(Pos.TOP_CENTER);
         movieImage.setFitWidth(80);
         movieImage.setFitHeight(115);
-        gameImageOne.setFitWidth(80);
+        gameImageOne.setFitWidth(115);
         gameImageOne.setFitHeight(115);
-        gameImageTwo.setFitWidth(80);
+        gameImageTwo.setFitWidth(115);
         gameImageTwo.setFitHeight(115);
-        gameImageThree.setFitWidth(80);
+        gameImageThree.setFitWidth(115);
         gameImageThree.setFitHeight(115);
         gameTitleOne.setFont(Font.font("System", 10));
         gameTitleTwo.setFont(Font.font("System", 10));
@@ -174,7 +176,7 @@ public class ApiApp extends Application {
     @Override
     public void start(Stage stage) {
         this.stage = stage;
-        scene = new Scene(root, 635, 250);
+        scene = new Scene(root, 800, 250);
         stage.setTitle("ApiApp!");
         stage.setScene(scene);
         stage.setOnCloseRequest(event -> Platform.exit());
@@ -183,33 +185,74 @@ public class ApiApp extends Application {
         Platform.runLater(() -> stage.setResizable(false));
     } // start
 
+    /**
+     * Searches the OMDb API for the inputted movie then finds games with similar genres.
+     */
     private void searchMovie() {
         try {
-            searchButton.setDisable(true);
-
-            OMDbResponse omdbResponse = getOMDbResponse(getQuery());
-            genre = omdbResponse.Genre;
+            OMDbResponse omdbResponse = getOMDbResponse(getOMDbQuery());
             Platform.runLater(() -> movieTitle.setText("Title: " + omdbResponse.Title));
             Platform.runLater(() -> movieYear.setText("Year: " + omdbResponse.Year));
             Platform.runLater(() -> genreLabel.setText("Based on genre: " + omdbResponse.Genre));
             Platform.runLater(() -> movieDirector.setText("Director: " + omdbResponse.Director));
             Platform.runLater(() -> movieRating.setText("IMDb Rating: " + omdbResponse.imdbRating));
             movieImage.setImage(new Image(omdbResponse.Poster));
+            String[] genres = omdbResponse.Genre.split(",");
+            genre = genres[0].trim().toLowerCase();
 
-            searchButton.setDisable(false);
+            System.out.println(getRAWGQuery());
+            RAWGResponse rawgResponse = getRAWGResponse(getRAWGQuery());
+
+            if (rawgResponse.results.length > 3) {
+                List<String> gameNames = new ArrayList<>();
+                List<Image> gameImages = new ArrayList<>();
+                for (RAWGResult result : rawgResponse.results) {
+                    gameNames.add(result.name);
+                    gameImages.add(new Image(result.background_image));
+                }
+                int one = (int)(Math.random() * gameImages.size());
+                int two = (int)(Math.random() * gameImages.size());
+                int three = (int)(Math.random() * gameImages.size());
+                gameImageOne.setImage(gameImages.get(one));
+                gameImageTwo.setImage(gameImages.get(two));
+                gameImageThree.setImage(gameImages.get(three));
+                Platform.runLater(() -> gameTitleOne.setText(gameNames.get(one)));
+                Platform.runLater(() -> gameTitleTwo.setText(gameNames.get(two)));
+                Platform.runLater(() -> gameTitleThree.setText(gameNames.get(three)));
+            } else {
+                gameImageOne.setImage(new Image("file:resources/default.jpg"));
+                gameImageTwo.setImage(new Image("file:resources/default.jpg"));
+                gameImageThree.setImage(new Image("file:resources/default.jpg"));
+                Platform.runLater(() -> gameTitleOne.setText("n/a"));
+                Platform.runLater(() -> gameTitleTwo.setText("n/a"));
+                Platform.runLater(() -> gameTitleThree.setText("n/a"));
+            }
         } catch (IOException | InterruptedException e) {
             searchButton.setDisable(false);
             System.err.println(e.getMessage());
         }
     }
 
-    private String getQuery() {
+     /**
+     * Constructs a URL-encoded query URI string.
+     *
+     * @return URL-encoded query URI string
+     */
+    private String getOMDbQuery() {
         String movie = URLEncoder.encode(searchField.getText(), StandardCharsets.UTF_8);
         String endpoint = "https://www.omdbapi.com/?t=";
         String key = "&apikey=718993a6";
         return endpoint + movie + key;
     }
 
+    /**
+     * Makes a request to the OMDb API and parses the JSON-formatted response string.
+     *
+     * @param query URL-encoded query URI string
+     * @return parsed JSON-formatted response string
+     * @throws IOException if response is not successful
+     * @throws InterruptedException
+     */
     private OMDbResponse getOMDbResponse(String query) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder().uri(URI.create(query)).build();
         HttpResponse<String> response = HTTP_CLIENT.send(request, BodyHandlers.ofString());
@@ -217,6 +260,36 @@ public class ApiApp extends Application {
             throw new IOException(response.toString());
         } else {
             return GSON.fromJson(response.body(), OMDbResponse.class);
+        }
+    }
+
+    /**
+     * Constructs a URL-encoded query URI string.
+     *
+     * @return URL-encoded query URI string
+     */
+    private String getRAWGQuery() {
+        String game = URLEncoder.encode(genre, StandardCharsets.UTF_8);
+        String endpoint = "https://api.rawg.io/api/games?genres=";
+        String key = "&key=5750c16d5efd4e73a056468712aaa0f3";
+        return endpoint + game + key;
+    }
+
+    /**
+     * Makes a request to the RAWG Video Games API and parses the JSON-formatted response string.
+     *
+     * @param query URL-encoded query URI string
+     * @return parsed JSON-formatted response string
+     * @throws IOException if response is not successful
+     * @throws InterruptedException
+     */
+    private RAWGResponse getRAWGResponse(String query) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder().uri(URI.create(query)).build();
+        HttpResponse<String> response = HTTP_CLIENT.send(request, BodyHandlers.ofString());
+        if (response.statusCode() != 200) {
+            throw new IOException(response.toString());
+        } else {
+            return GSON.fromJson(response.body(), RAWGResponse.class);
         }
     }
 
