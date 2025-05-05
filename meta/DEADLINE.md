@@ -14,7 +14,11 @@ Markdown is transformed into nice-looking HTML.
 
 > **Also, include the GitHub `https` URL to your repository.**
 
-TODO WRITE / REPLACE
+    For my project, I decided to create a Movie-To-Game Recommender. The user inputs a movie,
+    then the app searches through the OMDb API for said movie. It then displays details of the movie
+    (title, year, director, rating) and the poster. Afterwards, using the genre of the movie,
+    the app then searches through the RAWG Video Games API for games that are that genre.
+    It then displays three selected games with their images and titles.
 
 ## Part 1.2: APIs
 
@@ -28,29 +32,28 @@ TODO WRITE / REPLACE
 ### API 1
 
 ```
-https://.../replace/me
+https://www.omdbapi.com/?t=marvel&apikey=718993a6
 ```
-
-> Replace this line with notes (if needed) or remove it (if not needed).
 
 ### API 2
 
 ```
-https://../replace/me
+https://api.rawg.io/api/games?genres=action&key=5750c16d5efd4e73a056468712aaa0f3
 ```
-
-> Replace this line with notes (if needed) or remove it (if not needed).
 
 ## Part 2: New
 
 > What is something new and/or exciting that you learned from working
 > on this project?
 
-TODO WRITE / REPLACE
+    Overall, I just found the activity of searching through different websites and using their
+    APIs very fascinating. Figuring out how to use them was challenging but interesting.
 
 ## Part 3: Retrospect
 
 > If you could start the project over from scratch, what do
 > you think might do differently and why?
 
-TODO WRITE / REPLACE
+    I would most likely try choosing a more interesting and complex idea.
+    I feel as if with more experience in making apps like this, I would be
+    able to put more unique and cool ideas into reality.

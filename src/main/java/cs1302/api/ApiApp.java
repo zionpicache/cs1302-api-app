@@ -200,9 +200,7 @@ public class ApiApp extends Application {
             String[] genres = omdbResponse.Genre.split(",");
             genre = genres[0].trim().toLowerCase();
 
-            System.out.println(getRAWGQuery());
             RAWGResponse rawgResponse = getRAWGResponse(getRAWGQuery());
-
             if (rawgResponse.results.length > 3) {
                 List<String> gameNames = new ArrayList<>();
                 List<Image> gameImages = new ArrayList<>();

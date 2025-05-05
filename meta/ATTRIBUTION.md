@@ -10,8 +10,8 @@ Markdown is transformed into nice-looking HTML.
 ### Authored Assets
 
 * Example 1 Asset Name
-  - `resources/path/to/file`
-  - Your Name. Year.
+  - `resources/default.jpg`
+  - Zion Picache. 2025.
 
 * Example 2 Asset Name
   - `resources/path/to/file`
