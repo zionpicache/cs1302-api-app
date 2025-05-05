@@ -1,9 +1,17 @@
 package cs1302.api;
 
 import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.net.http.HttpResponse.BodyHandlers;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.scene.control.Label;
 import javafx.scene.control.Button;
 import javafx.scene.control.Separator;
@@ -81,37 +89,36 @@ public class ApiApp extends Application {
     public ApiApp() {
         root = new VBox(5);
         titleLabel = new Label("Movie-To-Game Recommender");
-        mainHBox = new HBox(5);
+        mainHBox = new HBox();
         horizontal = new Separator();
         vertical = new Separator(Orientation.VERTICAL);
 
-        leftPanel = new VBox(5);
+        leftPanel = new VBox(10);
         leftLabel = new Label("Movie Search");
         searchBar = new HBox(5);
         searchField = new TextField("oppenheimer");
         searchButton = new Button("Search");
-        movieHBox = new HBox(5);
-        movieImage = new ImageView();
+        movieHBox = new HBox(10);
+        movieImage = new ImageView(new Image("file:resources/default.jpg"));
         movieInfo = new VBox(5);
-        movieTitle = new Label("Title: ");
-        movieYear = new Label("Year: ");
-        movieDirector = new Label("Director: ");
-        movieRating = new Label("IMDB Rating: ");
+        movieTitle = new Label("Title:");
+        movieYear = new Label("Year:");
+        movieDirector = new Label("Director:");
+        movieRating = new Label("IMDb Rating:");
 
-        rightPanel = new VBox(5);
+        rightPanel = new VBox(10);
         rightLabel = new Label("Recommended Games");
-        genreLabel = new Label("Based on genre: ");
-        gamesHBox = new HBox(5);
+        genreLabel = new Label("Based on genre:");
+        gamesHBox = new HBox(30);
         gameOne = new VBox(5);
         gameTwo = new VBox(5);
         gameThree = new VBox(5);
-        gameImageOne = new ImageView();
-        gameImageTwo = new ImageView();
-        gameImageThree = new ImageView();
-        gameTitleOne = new Label("game");
-        gameTitleTwo = new Label("game");
-        gameTitleThree = new Label("game");
-
+        gameImageOne = new ImageView(new Image("file:resources/default.jpg"));
+        gameImageTwo = new ImageView(new Image("file:resources/default.jpg"));
+        gameImageThree = new ImageView(new Image("file:resources/default.jpg"));
+        gameTitleOne = new Label("-----");
+        gameTitleTwo = new Label("-----");
+        gameTitleThree = new Label("-----");
     } // ApiApp
 
     /** {@inheritDoc} */
@@ -130,20 +137,40 @@ public class ApiApp extends Application {
         gameThree.getChildren().addAll(gameImageThree, gameTitleThree);
 
         root.setAlignment(Pos.CENTER);
-        titleLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 20));
+        titleLabel.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 23));
         titleLabel.setPadding(new Insets(5));
+        leftLabel.setFont(Font.font("Arial", FontWeight.BOLD, 13));
+        rightLabel.setFont(Font.font("Arial", FontWeight.BOLD, 13));
+        mainHBox.setHgrow(leftPanel, Priority.ALWAYS);
+        mainHBox.setHgrow(vertical, Priority.ALWAYS);
         mainHBox.setHgrow(rightPanel, Priority.ALWAYS);
         leftPanel.setAlignment(Pos.TOP_CENTER);
         searchBar.setAlignment(Pos.TOP_CENTER);
+        movieHBox.setAlignment(Pos.CENTER);
+        movieInfo.setAlignment(Pos.CENTER_LEFT);
         rightPanel.setAlignment(Pos.TOP_CENTER);
         gamesHBox.setAlignment(Pos.TOP_CENTER);
+        movieImage.setFitWidth(80);
+        movieImage.setFitHeight(100);
+        gameImageOne.setFitWidth(80);
+        gameImageOne.setFitHeight(100);
+        gameImageTwo.setFitWidth(80);
+        gameImageTwo.setFitHeight(100);
+        gameImageThree.setFitWidth(80);
+        gameImageThree.setFitHeight(100);
+        gameTitleOne.setFont(Font.font("System", 10));
+        gameTitleTwo.setFont(Font.font("System", 10));
+        gameTitleThree.setFont(Font.font("System", 10));
+        gameOne.setAlignment(Pos.TOP_CENTER);
+        gameTwo.setAlignment(Pos.TOP_CENTER);
+        gameThree.setAlignment(Pos.TOP_CENTER);
     }
 
     /** {@inheritDoc} */
     @Override
     public void start(Stage stage) {
         this.stage = stage;
-        scene = new Scene(root, 500, 250);
+        scene = new Scene(root, 625, 250);
 
         stage.setTitle("ApiApp!");
         stage.setScene(scene);
@@ -152,5 +179,23 @@ public class ApiApp extends Application {
         stage.show();
         Platform.runLater(() -> stage.setResizable(false));
     } // start
+
+    private String getQuery() {
+        String movie = URLEncoder.encode(searchField.getText(), StandardCharsets.UTF_8);
+        String endpoint = "";
+        String key = "718993a6";
+        return key;
+    }
+
+    /**
+     * Creates and runs a new thread.
+     *
+     * @param r task to run in thread
+     */
+    private void runThread(Runnable r) {
+        Thread t = new Thread(r);
+        t.setDaemon(true);
+        t.start();
+    }
 
 } // ApiApp
